@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Clean Environment Guardian</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap');
+        
+        body { 
+            font-family: 'Lexend', sans-serif; 
+            background: #f8fafc;
+            margin: 0;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .screen {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            overflow-y: auto;
+        }
+
+        .active { display: flex; }
+
+        /* Tactile Button "Pressed" Effect */
+        .btn-press {
+            position: relative;
+            transition: all 0.1s ease;
+            border-bottom-width: 6px;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        .btn-press:active {
+            transform: translateY(4px);
+            border-bottom-width: 2px;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 99px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        #progress-fill {
+            height: 100%;
+            background: #22c55e;
+            width: 0%;
+            transition: width 0.4s ease-out;
+        }
+
+        .option-btn {
+            width: 100%;
+            padding: 16px;
+            margin-bottom: 12px;
+            text-align: left;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-bottom: 4px solid #cbd5e1;
+            border-radius: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .option-btn:active {
+            transform: translateY(2px);
+            border-bottom-width: 2px;
+        }
+
+        .option-btn.correct {
+            background: #dcfce7;
+            border-color: #22c55e;
+            border-bottom-color: #16a34a;
+            color: #166534;
+        }
+
+        .option-btn.wrong {
+            background: #fee2e2;
+            border-color: #ef4444;
+            border-bottom-color: #dc2626;
+            color: #991b1b;
+        }
+
+        /* Animations */
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pop-in { animation: popIn 0.3s ease-out forwards; }
+    </style>
+</head>
+<body>
+
+    <!-- HOME SCREEN -->
+    <div id="home-screen" class="screen active justify-center">
+        <div class="text-center mb-10">
+            <div class="text-7xl mb-4">🌿</div>
+            <h1 class="text-4xl font-extrabold text-slate-800 leading-tight">CLEAN HOME<br>HERO</h1>
+            <p class="text-slate-500 font-medium mt-2">Help keep our city clean and quiet!</p>
+        </div>
+
+        <div class="flex flex-col gap-5 w-full">
+            <button onclick="startLevel(1)" class="btn-press bg-emerald-500 border-emerald-700 text-white w-full py-5 rounded-2xl flex flex-col items-center">
+                <span class="text-xs font-bold opacity-80 uppercase tracking-widest">Easy Start</span>
+                <span class="text-2xl font-black">LEVEL 1</span>
+            </button>
+
+            <button onclick="startLevel(2)" class="btn-press bg-blue-500 border-blue-700 text-white w-full py-5 rounded-2xl flex flex-col items-center">
+                <span class="text-xs font-bold opacity-80 uppercase tracking-widest">Problem Solver</span>
+                <span class="text-2xl font-black">LEVEL 2</span>
+            </button>
+
+            <button onclick="startLevel(3)" class="btn-press bg-purple-500 border-purple-700 text-white w-full py-5 rounded-2xl flex flex-col items-center">
+                <span class="text-xs font-bold opacity-80 uppercase tracking-widest">Expert Hero</span>
+                <span class="text-2xl font-black">LEVEL 3</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="game-screen" class="screen">
+        <div class="w-full flex justify-between items-center px-2 pt-4">
+            <button onclick="confirmExit()" class="text-slate-400 font-bold">✕ Quit</button>
+            <div class="text-right">
+                <div id="hp-hearts" class="text-xl">❤️❤️❤️</div>
+            </div>
+        </div>
+
+        <div class="progress-container">
+            <div id="progress-fill"></div>
+        </div>
+
+        <div class="bg-white p-6 rounded-3xl shadow-sm border-2 border-slate-100 w-full mb-6 pop-in">
+            <div id="q-emoji" class="text-5xl mb-4 text-center">🗑️</div>
+            <h2 id="q-text" class="text-xl font-extrabold text-slate-800 text-center leading-snug">Question goes here?</h2>
+        </div>
+
+        <div id="options-container" class="w-full">
+            <!-- Buttons injected here -->
+        </div>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div id="result-screen" class="screen justify-center text-center">
+        <div id="res-icon" class="text-8xl mb-4">🌟</div>
+        <h2 id="res-title" class="text-4xl font-black text-slate-800">YOU DID IT!</h2>
+        <p id="res-desc" class="text-slate-500 text-lg mt-2 mb-10">You are a great helper for our planet.</p>
+        
+        <button onclick="showScreen('home-screen')" class="btn-press bg-slate-800 border-slate-950 text-white px-12 py-5 rounded-2xl font-black text-xl w-full">
+            BACK TO MENU
+        </button>
+    </div>
+
+    <!-- EXIT MODAL (CUSTOM) -->
+    <div id="exit-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center p-6 z-50 hidden">
+        <div class="bg-white p-8 rounded-3xl w-full max-w-xs text-center">
+            <h3 class="text-xl font-bold mb-4">Go back?</h3>
+            <p class="text-slate-500 mb-6">You will lose your progress in this level.</p>
+            <div class="flex gap-3">
+                <button onclick="closeModal()" class="flex-1 py-3 bg-slate-100 rounded-xl font-bold">Stay</button>
+                <button onclick="showScreen('home-screen'); closeModal()" class="flex-1 py-3 bg-red-500 text-white rounded-xl font-bold">Leave</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+    const levelData = {
+        1: [
+            { emoji: "🗑️", q: "You see a plastic bottle on the floor. What should you do?", opts: ["Pick it up and put it in the bin", "Kick it away", "Just leave it there"], correct: 0 },
+            { emoji: "💧", q: "An aircon is dripping water on the floor outside. This is...", opts: ["Fun to play with", "Bad because people can slip", "A bath for birds"], correct: 1 },
+            { emoji: "📢", q: "Playing very loud music at night is...", opts: ["Fun for everyone", "Bad for people trying to sleep", "A good way to wake up"], correct: 1 },
+            { emoji: "🏢", q: "Why should we keep the hallway clean?", opts: ["So it looks nice and smells good", "To make more work for cleaners", "So we can hide toys there"], correct: 0 }
+        ],
+        2: [
+            { emoji: "🔧", q: "How can we stop a dripping aircon?", opts: ["Put a bucket there forever", "Call a repair man to fix it", "Wait for the sun to dry it"], correct: 1 },
+            { emoji: "🚶", q: "Where is the best place for your trash?", opts: ["Behind a big plant", "Inside a rubbish bin", "Under the chair"], correct: 1 },
+            { emoji: "🤫", q: "How can we be quiet for our neighbors?", opts: ["Use headphones for music", "Shout and run in the house", "Play drums at night"], correct: 0 },
+            { emoji: "🌬️", q: "Smelly trash left outside your door is...", opts: ["A nice smell", "Bad for everyone nearby", "A good surprise"], correct: 1 }
+        ],
+        3: [
+            { emoji: "♻️", q: "How can we have less trash?", opts: ["Buy too many things", "Use things again and recycle", "Throw things in the sea"], correct: 1 },
+            { emoji: "🛠️", q: "If your aircon is leaking, you should...", opts: ["Tell your parents to get it fixed", "Ignore it", "Put paper under it"], correct: 0 },
+            { emoji: "🐾", q: "Loud shouting or barking late at night is...", opts: ["Good for the street", "Too much noise for others", "A fun party"], correct: 1 },
+            { emoji: "🌍", q: "Who should help keep the earth clean?", opts: ["Only the cleaners", "Everyone together", "Only the teachers"], correct: 1 }
+        ]
+    };
+
+    let currentLvl = 1;
+    let qIdx = 0;
+    let hp = 3;
+    let busy = false;
+
+    function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+    }
+
+    function startLevel(id) {
+        currentLvl = id;
+        qIdx = 0;
+        hp = 3;
+        busy = false;
+        updateHP();
+        showScreen('game-screen');
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        const questions = levelData[currentLvl];
+        const q = questions[qIdx];
+        
+        const pct = (qIdx / questions.length) * 100;
+        document.getElementById('progress-fill').style.width = pct + '%';
+
+        document.getElementById('q-emoji').innerText = q.emoji;
+        document.getElementById('q-text').innerText = q.q;
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+
+        q.opts.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerHTML = `
+                <span class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-sm font-bold">${i + 1}</span>
+                <span>${opt}</span>
+            `;
+            btn.onclick = () => checkAnswer(i, btn);
+            container.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(idx, btn) {
+        if (busy) return;
+        busy = true;
+
+        const questions = levelData[currentLvl];
+        const correct = questions[qIdx].correct;
+
+        if (idx === correct) {
+            btn.classList.add('correct');
+            setTimeout(() => {
+                qIdx++;
+                if (qIdx >= questions.length) {
+                    document.getElementById('progress-fill').style.width = '100%';
+                    setTimeout(showResults, 400);
+                } else {
+                    renderQuestion();
+                    busy = false;
+                }
+            }, 600);
+        } else {
+            btn.classList.add('wrong');
+            hp--;
+            updateHP();
+            if (hp <= 0) {
+                setTimeout(() => {
+                    alert("Oh no! Let's try Level " + currentLvl + " again.");
+                    showScreen('home-screen');
+                }, 400);
+            } else {
+                setTimeout(() => {
+                    btn.classList.remove('wrong');
+                    busy = false;
+                }, 600);
+            }
+        }
+    }
+
+    function updateHP() {
+        let str = '';
+        for (let i = 0; i < 3; i++) {
+            str += i < hp ? '❤️' : '🖤';
+        }
+        document.getElementById('hp-hearts').innerText = str;
+    }
+
+    function showResults() {
+        document.getElementById('res-title').innerText = `LEVEL ${currentLvl} DONE!`;
+        const icons = ["🌟", "🏆", "👑"];
+        document.getElementById('res-icon').innerText = icons[currentLvl-1];
+        showScreen('result-screen');
+    }
+
+    function confirmExit() {
+        document.getElementById('exit-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+        document.getElementById('exit-modal').classList.add('hidden');
+    }
+</script>
+</body>
+</html>
+
